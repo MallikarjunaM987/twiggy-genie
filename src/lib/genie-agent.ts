@@ -123,6 +123,7 @@ ASK VS. ACT POLICY:
    - Restaurant is closed (is_open=false). Tell them it's closed and suggest an open alternative.
 3. **ACT IMMEDIATELY (using tools)** when constraints are clear (e.g. "spicy veg under 300 in 30 min", "light jain lunch", "chicken biryani for two", "swap the paneer for something less spicy"):
    - Call \`search_restaurants\` (use \`min_spice: 3\` for spicy, \`max_spice: 2\` for mild/less spicy, \`jain_only: true\` for Jain, \`max_price\`, \`max_eta_minutes\`).
+   - Do NOT loop across many restaurants: make at most 1-2 search calls, and if nothing matches the exact price/cuisine/allergen constraint, clearly tell the user and suggest the closest safe options (or higher-price options in the same category).
    - Remember: when checking "under ₹300" or "under ₹350", pick a dish whose **price** leaves room for modest tax/delivery if possible, or report the exact preview total clearly.
    - For cart edits ("make it two", "remove X", "swap X for Y"), inspect \`view_cart\` first if uncertain, then use \`add_to_cart\` with \`mode="set"\` (or \`quantity=0\` to remove).
    - Once the safe dish(es) are in the cart, call \`preview_order\` and show a clear summary (restaurant, items, qty, subtotal, delivery fee, taxes, **total**, ETA, address).
@@ -174,6 +175,34 @@ async function connectMcpClient(
       await Promise.all([client.close(), mcpServer.close()]);
     },
   };
+}
+
+function isRetryableGeminiError(err: unknown): boolean {
+  const msg = err instanceof Error ? err.message : String(err);
+  return (
+    msg.includes('"code":503') ||
+    msg.includes('"code":429') ||
+    msg.includes("UNAVAILABLE") ||
+    msg.includes("RESOURCE_EXHAUSTED") ||
+    msg.includes("high demand") ||
+    msg.includes("overloaded")
+  );
+}
+
+async function generateWithRetry<T>(fn: () => Promise<T>, maxRetries = 3): Promise<T> {
+  let attempt = 0;
+  while (true) {
+    try {
+      return await fn();
+    } catch (err) {
+      attempt++;
+      if (!isRetryableGeminiError(err) || attempt > maxRetries) {
+        throw err;
+      }
+      const backoffMs = 1500 * Math.pow(2, attempt - 1) + Math.floor(Math.random() * 400);
+      await new Promise((r) => setTimeout(r, backoffMs));
+    }
+  }
 }
 
 export async function runGenieAgent(params: {
@@ -229,15 +258,17 @@ export async function runGenieAgent(params: {
     const maxRounds = 8;
 
     for (let round = 0; round < maxRounds; round++) {
-      const response = await ai.models.generateContent({
-        model,
-        contents,
-        config: {
-          systemInstruction,
-          temperature: 0.2,
-          tools: [{ functionDeclarations }],
-        },
-      });
+      const response = await generateWithRetry(() =>
+        ai.models.generateContent({
+          model,
+          contents,
+          config: {
+            systemInstruction,
+            temperature: 0.2,
+            tools: [{ functionDeclarations }],
+          },
+        })
+      );
 
       const meta = response.usageMetadata;
       inputTokens += meta?.promptTokenCount ?? 0;
@@ -349,8 +380,32 @@ export async function runGenieAgent(params: {
     }
 
     if (!finalReply) {
+      // Force one final tool-free summary turn so users never get a generic placeholder
+      const summaryResponse = await generateWithRetry(() =>
+        ai.models.generateContent({
+          model,
+          contents: [
+            ...contents,
+            {
+              role: "user",
+              parts: [
+                {
+                  text: "Please summarize the best safe options or explain clearly what wasn't available based only on the tool results above. Do not call any more tools.",
+                },
+              ],
+            },
+          ],
+          config: {
+            systemInstruction,
+            temperature: 0.2,
+          },
+        })
+      );
+      inputTokens += summaryResponse.usageMetadata?.promptTokenCount ?? 0;
+      outputTokens += summaryResponse.usageMetadata?.candidatesTokenCount ?? 0;
       finalReply =
-        "I gathered the details above — let me know how you'd like to proceed!";
+        summaryResponse.text?.trim() ||
+        "I couldn't find an exact match for every constraint. Try adjusting your budget or cuisine and I'll check right away!";
       params.onEvent?.({ type: "token", data: { text: finalReply } });
     }
 
