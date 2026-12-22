@@ -881,7 +881,7 @@ export async function placeOrder(
     });
 
     return formatOrder(order);
-  });
+  }, { maxWait: 10000, timeout: 20000 });
 }
 
 /**

@@ -163,14 +163,13 @@ async function main() {
       arguments: { dish_id: "D0001", quantity: 1, mode: "set" },
     });
     const validPreview = parseToolJson(await vegClient.callTool({ name: "preview_order", arguments: {} }));
-    const placed = parseToolJson(
-      await vegClient.callTool({
-        name: "place_order",
-        arguments: { confirmation_id: validPreview.confirmation_id },
-      })
-    );
+    const placedRaw = await vegClient.callTool({
+      name: "place_order",
+      arguments: { confirmation_id: validPreview.confirmation_id },
+    });
+    const placed = parseToolJson(placedRaw);
     const orderId = placed.order_id as string;
-    assert.ok(orderId, "Expected order_id");
+    assert.ok(orderId, `Expected order_id, got: ${JSON.stringify(placed)}`);
 
     // Cross-user isolation check
     const crossTrack = await jainClient.callTool({

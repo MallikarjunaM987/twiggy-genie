@@ -9,13 +9,16 @@ Twiggy Genie exposes a seeded 6-city food delivery catalog (**120 restaurants, 3
 
 ---
 
+> **Live URL:** `https://twiggy-genie-psi-topaz.vercel.app`  
+> **MCP Endpoint:** `https://twiggy-genie-psi-topaz.vercel.app/mcp`
+
 ## Required Contract
 
 ### 1. Eval Test Token (`POST /api/eval/token`)
 Creates a fresh, isolated user with the requested dietary/allergen profile and returns a Bearer token usable immediately on `/mcp` and REST endpoints:
 
 ```bash
-curl -X POST https://YOUR_LIVE_URL/api/eval/token \
+curl -X POST https://twiggy-genie-psi-topaz.vercel.app/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -38,7 +41,7 @@ Response (`201 Created`):
 {
   "mcpServers": {
     "twiggy-genie": {
-      "url": "https://YOUR_LIVE_URL/mcp",
+      "url": "https://twiggy-genie-psi-topaz.vercel.app/mcp",
       "headers": {
         "Authorization": "Bearer twg_YOUR_TOKEN_FROM_EVAL_ENDPOINT"
       }
