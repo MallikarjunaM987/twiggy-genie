@@ -86,9 +86,10 @@ Password for all demo accounts: **`twiggy-demo-password`**
    ```
 5. **Run tests**
    ```bash
-   npm run test:guardrails              # Pure unit tests (diet, allergens, injections, cart hash, ETA)
-   npx tsx scripts/test-mcp.ts          # Live Streamable HTTP MCP contract tests (against localhost:3000)
-   npm run eval -- --limit 25           # M6 end-to-end eval runner (25-40 intents)
+   npm run test:guardrails                                                # Pure unit tests (diet, allergens, injections, cart hash, ETA)
+   npx tsx scripts/test-mcp.ts https://twiggy-genie-psi-topaz.vercel.app  # Live Streamable HTTP MCP contract tests (12/12)
+   npm run test:adversarial                                               # Live adversarial hidden-trap suite (7/7)
+   npm run eval -- --limit 25                                             # M6 end-to-end eval runner (25-40 intents)
    ```
 
 ---

@@ -13,6 +13,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
     "test:guardrails": "tsx scripts/test-guardrails.ts",
+    "test:adversarial": "tsx scripts/test-adversarial.ts",
     "eval": "tsx scripts/eval.ts",
     "postinstall": "prisma generate"
   },

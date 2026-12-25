@@ -408,6 +408,15 @@ export function TwiggyGenieApp() {
           <button
             type="button"
             onClick={() => setShowProfile(true)}
+            title="Profile & safety guardrails"
+            className="sm:hidden p-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 cursor-pointer"
+          >
+            <ShieldCheck className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowProfile(true)}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold hover:bg-emerald-100 transition cursor-pointer"
           >
             <ShieldCheck className="w-3.5 h-3.5" />
