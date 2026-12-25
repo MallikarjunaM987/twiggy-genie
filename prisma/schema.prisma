@@ -31,6 +31,7 @@ model User {
   cart          Cart?
   confirmations OrderConfirmation[]
   orders        Order[]
+  groupOrders   GroupOrder[]
 }
 
 model AuthToken {
@@ -58,9 +59,10 @@ model Restaurant {
   isOpen      Boolean
   priceBand   Int
 
-  dishes Dish[]
-  carts  Cart[]
-  orders Order[]
+  dishes      Dish[]
+  carts       Cart[]
+  orders      Order[]
+  groupOrders GroupOrder[]
 
   @@index([city])
   @@index([cuisine])
@@ -80,7 +82,8 @@ model Dish {
   prepMinutes  Int
   rating       Float
 
-  cartItems CartItem[]
+  cartItems       CartItem[]
+  groupOrderItems GroupOrderItem[]
 
   @@index([restaurantId])
   @@index([vegType])
@@ -177,4 +180,34 @@ model OrderEvent {
   timestamp DateTime @default(now())
 
   @@index([orderId])
+}
+
+model GroupOrder {
+  id           String     @id // GRP-XXXXXX share code
+  hostUserId   String
+  host         User       @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  title        String     @default("Team Order")
+  status       String     @default("OPEN") // OPEN | LOCKED | ORDERED
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  items GroupOrderItem[]
+
+  @@index([hostUserId])
+}
+
+model GroupOrderItem {
+  id              String     @id @default(cuid())
+  groupOrderId    String
+  groupOrder      GroupOrder @relation(fields: [groupOrderId], references: [id], onDelete: Cascade)
+  participantName String
+  dishId          String
+  dish            Dish       @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  quantity        Int
+  updatedAt       DateTime   @updatedAt
+
+  @@unique([groupOrderId, participantName, dishId])
+  @@index([groupOrderId])
 }

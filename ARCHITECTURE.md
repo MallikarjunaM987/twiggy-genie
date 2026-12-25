@@ -47,6 +47,7 @@ Exact dataset IDs (`R001`–`R120`, `D0001`–`D3000`) are preserved as primary 
 | `Cart` / `CartItem` | One isolated active cart per user, single-restaurant rule enforced in code |
 | `OrderConfirmation` | Server-side confirmation ID (`cfm_...`) bound to `userId`, `cartHash`, `addressSnapshot`, `total`, `requiresHighValueConfirm`, `expiresAt` (10 min), and `usedAt` |
 | `Order` / `OrderItem` / `OrderEvent` | Persisted order snapshot + full event timeline (`PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED` or `CANCELLED`) |
+| `GroupOrder` / `GroupOrderItem` | Shareable group ordering (`/group/GRP-XXXXXX`) where friends add items without login; host checkout re-validates every item against `addToCart` guardrails |
 
 ---
 

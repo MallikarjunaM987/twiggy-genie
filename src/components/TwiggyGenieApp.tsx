@@ -16,11 +16,13 @@ import {
   Sun,
   ShoppingBag,
   X,
+  Users,
 } from "lucide-react";
 import { AuthPanel } from "./AuthPanel";
 import { LiveCartPanel } from "./LiveCartPanel";
 import { ProfileModal } from "./ProfileModal";
 import { BrowseDrawer } from "./BrowseDrawer";
+import { GroupOrderModal } from "./GroupOrderModal";
 import { ToolTraceList } from "./ToolTrace";
 import type {
   CartView,
@@ -79,6 +81,7 @@ export function TwiggyGenieApp() {
   const [sending, setSending] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
   const [showBrowse, setShowBrowse] = useState(false);
+  const [showGroupModal, setShowGroupModal] = useState(false);
   const [showMobileCart, setShowMobileCart] = useState(false);
 
   // Bonus: Voice ordering (Web Speech API)
@@ -435,6 +438,16 @@ export function TwiggyGenieApp() {
 
           <button
             type="button"
+            onClick={() => setShowGroupModal(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-800 transition cursor-pointer"
+            title="Start a shareable group order"
+          >
+            <Users className="w-3.5 h-3.5 text-[#fc8019]" />
+            <span className="hidden sm:inline">Group</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setShowBrowse(true)}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-stone-200 bg-white hover:bg-stone-50 text-xs font-semibold text-stone-800 transition cursor-pointer"
           >
@@ -645,6 +658,14 @@ export function TwiggyGenieApp() {
           user={user}
           onClose={() => setShowBrowse(false)}
           onCartUpdated={refreshCart}
+        />
+      )}
+
+      {showGroupModal && (
+        <GroupOrderModal
+          user={user}
+          cart={cart}
+          onClose={() => setShowGroupModal(false)}
         />
       )}
 

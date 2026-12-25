@@ -110,6 +110,7 @@ Password for all demo accounts: **`twiggy-demo-password`**
 | Bonus: Hinglish | ✅ Done | Natural Hinglish prompts & replies |
 | Bonus: Time/weather suggestions | ✅ Done | Live Open-Meteo weather + IST time-of-day starter chips with graceful fallback |
 | Bonus: Voice ordering | ✅ Done | Browser Web Speech API microphone input + optional spoken replies |
+| Bonus: Group orders (shared link) | ✅ Done | Host shares `/group/GRP-XXXXXX`; friends add items without signing in, live split-bill view, checkout runs through host's safety guardrails |
 
 ---
 
